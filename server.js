@@ -149,18 +149,18 @@ app.get('/api/requests', async (req, res) => {
 });
 
 app.post('/api/requests', async (req, res) => {
-    const { title, desc, patientName, patientPhone } = req.body;
-    if (!title || !desc || !patientName || !patientPhone) {
+    const { title, description, patientName, patientPhone } = req.body;
+    if (!title || !description || !patientName || !patientPhone) {
         return res.status(400).json({ error: 'Missing request details' });
     }
 
     try {
         const dateString = new Date().toISOString().split('T')[0];
         const result = await db.run(
-            'INSERT INTO requests (title, desc, patient_name, patient_phone, date, status, fulfilled_by, replies) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [title, desc, patientName, patientPhone, dateString, 'pending', null, '[]']
+            'INSERT INTO requests (title, description, patient_name, patient_phone, date, status, fulfilled_by, replies) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [title, description, patientName, patientPhone, dateString, 'pending', null, '[]']
         );
-        res.json({ id: result.id, title, desc, patientName, patientPhone, date: dateString, status: 'pending', fulfilled_by: null, replies: [] });
+        res.json({ id: result.id, title, description, patientName, patientPhone, date: dateString, status: 'pending', fulfilled_by: null, replies: [] });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Failed to create request' });

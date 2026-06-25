@@ -110,7 +110,7 @@ const db = {
             CREATE TABLE IF NOT EXISTS requests (
                 id ${serialType},
                 title ${textType} NOT NULL,
-                desc ${textType} NOT NULL,
+                description ${textType} NOT NULL,
                 patient_name ${textType} NOT NULL,
                 patient_phone ${textType} NOT NULL,
                 date ${textType} NOT NULL,
@@ -206,7 +206,7 @@ const db = {
                 ]
             ];
             for (const row of mockRequests) {
-                await this.run('INSERT INTO requests (title, desc, patient_name, patient_phone, date, status, fulfilled_by, replies) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', row);
+                await this.run('INSERT INTO requests (title, description, patient_name, patient_phone, date, status, fulfilled_by, replies) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', row);
             }
 
             // Seed Patients

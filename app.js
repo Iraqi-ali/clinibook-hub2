@@ -450,7 +450,7 @@ function renderUrgentRequestsWidget() {
         item.className = 'urgent-request-item';
         item.innerHTML = `
             <div class="urgent-request-title">${req.title}</div>
-            <div class="urgent-request-desc">${req.desc}</div>
+            <div class="urgent-request-desc">${req.description}</div>
             <div style="font-size: 10px; color: var(--text-light); margin-top: 6px; display:flex; justify-content:space-between;">
                 <span>المريض: ${req.patient_name}</span>
                 <span style="color: var(--primary); font-weight:700;" onclick="viewRequestDetailsFromWidget(${req.id})">تلبية أو رد ←</span>
@@ -529,7 +529,7 @@ function renderRequestsPage() {
                 <span class="badge ${badgeClass}">${badgeText}</span>
             </div>
             
-            <div style="font-size:13px; color: var(--text-muted); line-height:1.6; margin: 8px 0;">${req.desc}</div>
+            <div style="font-size:13px; color: var(--text-muted); line-height:1.6; margin: 8px 0;">${req.description}</div>
             
             <div style="font-size: 12px; color: var(--text-light); background: var(--bg-input); padding: 8px; border-radius:4px;">
                 <strong>المريض المستفيد:</strong> ${req.patient_name} | <strong>للاتصال:</strong> ${req.patient_phone}
@@ -612,18 +612,18 @@ async function fulfillPatientRequest(requestId) {
 async function submitNewPatientRequest(e) {
     e.preventDefault();
     const title = document.getElementById('new-req-title').value.trim();
-    const desc = document.getElementById('new-req-desc').value.trim();
+    const description = document.getElementById('new-req-desc').value.trim();
     const patName = document.getElementById('new-req-pat-name').value.trim();
     const patPhone = document.getElementById('new-req-pat-phone').value.trim();
 
-    if (!title || !desc || !patName || !patPhone) {
+    if (!title || !description || !patName || !patPhone) {
         showToast('يرجى ملء جميع الحقول لنشر الطلب', 'danger');
         return;
     }
 
     const requestObj = {
         title,
-        desc,
+        description,
         patientName: patName,
         patientPhone: patPhone
     };
