@@ -1,180 +1,105 @@
-// CliniBook Hub - Medical Social Network Logic & Local Database Engine
+// CliniBook Hub - Frontend Social Network & API Client
 
-// --- 1. LOCAL STORAGE DATABASE ENGINE ---
-const DB = {
-    init() {
-        // Initial Complexes (Medical Entities/Profiles)
-        if (!localStorage.getItem('cb_complexes')) {
-            const mockComplexes = [
-                { id: 1, name: 'مجمع الشفاء الطبي التخصصي', type: 'complex', phone: '07701234567', lat: 33.3128, lng: 44.3615, rating: 4.8, reviewsCount: 24 },
-                { id: 2, name: 'صيدلية الهلال المركزية', type: 'pharmacy', phone: '07801234567', lat: 33.3150, lng: 44.3650, rating: 4.5, reviewsCount: 18 },
-                { id: 3, name: 'عيادة الدكتور أحمد البغدادي لطب الأطفال', type: 'clinic', phone: '07901234567', lat: 33.3100, lng: 44.3580, rating: 4.9, reviewsCount: 32 },
-                { id: 4, name: 'مجمع النخبة الطبي التخصصي', type: 'complex', phone: '07501234567', lat: 33.3200, lng: 44.3700, rating: 4.7, reviewsCount: 15 }
-            ];
-            localStorage.setItem('cb_complexes', JSON.stringify(mockComplexes));
-        }
-
-        // Initial Public Social Posts
-        if (!localStorage.getItem('cb_posts')) {
-            const mockPosts = [
-                {
-                    id: 201,
-                    userId: 2,
-                    userName: 'صيدلية الهلال المركزية',
-                    userType: 'pharmacy',
-                    content: 'تنويه هام للمرضى الأعزاء: متوفر لدينا حالياً كميات محدودة من حقن (Enoxaparin 4000 IU) المضادة للتخثر وبسعر نقابي مدعوم. يرجى إحضار وصفة طبية رسمية عند الحضور لتأكيد الصرف لحاملي الروشتات.',
-                    date: 'منذ ساعتين',
-                    type: 'medicine',
-                    likes: [1, 3],
-                    comments: [
-                        { id: 301, userName: 'عيادة الدكتور أحمد البغدادي لطب الأطفال', userType: 'clinic', content: 'شكراً جزيلاً لجهودكم وتوفير هذا الدواء الشحيح.', date: 'منذ ساعة' }
-                    ]
-                },
-                {
-                    id: 202,
-                    userId: 1,
-                    userName: 'مجمع الشفاء الطبي التخصصي',
-                    userType: 'complex',
-                    content: 'يسر مجمع الشفاء الطبي التخصصي أن يعلن عن انضمام الأخصائي الدكتور كمال الحكيم، أخصائي جراحة المفاصل والعظام، لجدول عيادات المجمع. تبدأ المواعيد من يوم السبت القادم من الساعة 3 ظهراً حتى 7 مساءً.',
-                    date: 'منذ 5 ساعات',
-                    type: 'schedule',
-                    likes: [2, 4],
-                    comments: []
-                },
-                {
-                    id: 203,
-                    userId: 3,
-                    userName: 'عيادة الدكتور أحمد البغدادي لطب الأطفال',
-                    userType: 'clinic',
-                    content: 'نصيحة طبية اليوم: يرجى تجنب التعرض المباشر لأشعة الشمس خلال ساعات الظهيرة مع تزايد درجات الحرارة، والحرص على شرب الأطفال لكميات كافية من السوائل لتجنب الجفاف والضربات الحرارية.',
-                    date: 'أمس',
-                    type: 'general',
-                    likes: [1, 2],
-                    comments: []
-                }
-            ];
-            localStorage.setItem('cb_posts', JSON.stringify(mockPosts));
-        }
-
-        // Initial Patient Requests
-        if (!localStorage.getItem('cb_requests')) {
-            const mockRequests = [
-                {
-                    id: 401,
-                    title: 'بحث عاجل عن دواء Clexane 4000',
-                    desc: 'أبحث عن علبتين من هذا الدواء لوالدتي المريضة بعد خروجها من عملية جراحية، أرجو الإفادة من أي صيدلية قريبة يتوفر لديها.',
-                    patientName: 'ياسين المفرجي',
-                    patientPhone: '07722334455',
-                    date: '2026-06-25',
-                    status: 'pending',
-                    replies: [
-                        { id: 501, userName: 'صيدلية الهلال المركزية', userType: 'pharmacy', content: 'أهلاً بك أخي العزيز. متوفر لدينا الدواء في صيدلية الهلال. يمكنك القدوم أو الاتصال بنا على الرقم 07801234567 لحجزها لك.', date: 'منذ ساعة' }
-                    ]
-                },
-                {
-                    id: 402,
-                    title: 'مطلوب موعد سونار عاجل لحالة طارئة',
-                    desc: 'أحتاج حجز فوري لتصوير إيكو/سونار للبطن اليوم في مجمع طبي قريب من الكرادة.',
-                    patientName: 'أم مريم الجبوري',
-                    patientPhone: '07809988776',
-                    date: '2026-06-24',
-                    status: 'fulfilled',
-                    fulfilledBy: 'مجمع الشفاء الطبي التخصصي',
-                    replies: []
-                }
-            ];
-            localStorage.setItem('cb_requests', JSON.stringify(mockRequests));
-        }
-
-        // Active Patient Database (Internal Clinical Records)
-        if (!localStorage.getItem('cb_patients')) {
-            const mockPatients = [
-                {
-                    id: 1,
-                    name: 'أحمد جاسم محمد',
-                    phone: '07712345678',
-                    age: 45,
-                    gender: 'ذكر',
-                    bloodType: 'A+',
-                    medicalHistory: [
-                        { id: 101, date: '2026-06-15', diagnosis: 'ارتفاع في ضغط الدم الشرياني مع صداع خلفي', prescription: 'Concor 5mg (1 tab in morning)\nAmlodipine 5mg (1 tab at night)', doctorName: 'د. أحمد البغدادي' }
-                    ]
-                },
-                {
-                    id: 2,
-                    name: 'يسرى عبد الحسين',
-                    phone: '07812345678',
-                    age: 32,
-                    gender: 'أنثى',
-                    bloodType: 'O-',
-                    medicalHistory: [
-                        { id: 102, date: '2026-06-22', diagnosis: 'التهاب مجاري تنفسية حاد', prescription: 'Zithromax 500mg (1 tab daily for 3 days)\nSolpred 5mg (2 tabs daily)', doctorName: 'د. علي العراقي' }
-                    ]
-                }
-            ];
-            localStorage.setItem('cb_patients', JSON.stringify(mockPatients));
-        }
-
-        // Setup Active User Profile ID (Simulates logged-in medical entity)
-        if (!localStorage.getItem('cb_active_user')) {
-            localStorage.setItem('cb_active_user', '1'); // Default as 'مجمع الشفاء'
+// --- 1. BACKEND REST API CLIENT ---
+const API = {
+    async fetch(url, options = {}) {
+        try {
+            const response = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options
+            });
+            if (!response.ok) {
+                const errData = await response.json();
+                throw new Error(errData.error || 'API Request Failed');
+            }
+            return await response.json();
+        } catch (err) {
+            console.error(`API Error on ${url}:`, err);
+            showToast(`خطأ في الاتصال بالخادم: ${err.message}`, 'danger');
+            throw err;
         }
     },
 
-    get(key) {
-        return JSON.parse(localStorage.getItem('cb_' + key)) || [];
-    },
+    // Complexes API
+    getComplexes() { return this.fetch('/api/complexes'); },
+    addComplex(complex) { return this.fetch('/api/complexes', { method: 'POST', body: JSON.stringify(complex) }); },
 
-    save(key, data) {
-        localStorage.setItem('cb_' + key, JSON.stringify(data));
-    },
+    // Posts API
+    getPosts() { return this.fetch('/api/posts'); },
+    createPost(post) { return this.fetch('/api/posts', { method: 'POST', body: JSON.stringify(post) }); },
+    likePost(postId, userId) { return this.fetch(`/api/posts/${postId}/like`, { method: 'POST', body: JSON.stringify({ userId }) }); },
+    addComment(postId, comment) { return this.fetch(`/api/posts/${postId}/comments`, { method: 'POST', body: JSON.stringify(comment) }); },
 
-    add(key, item) {
-        const data = this.get(key);
-        item.id = Date.now();
-        data.push(item);
-        this.save(key, data);
-        return item;
-    }
+    // Patient Requests API
+    getRequests() { return this.fetch('/api/requests'); },
+    createRequest(request) { return this.fetch('/api/requests', { method: 'POST', body: JSON.stringify(request) }); },
+    addReply(requestId, reply) { return this.fetch(`/api/requests/${requestId}/reply`, { method: 'POST', body: JSON.stringify(reply) }); },
+    fulfillRequest(requestId, details) { return this.fetch(`/api/requests/${requestId}/fulfill`, { method: 'POST', body: JSON.stringify(details) }); },
+
+    // Clinic Patients API
+    getPatients() { return this.fetch('/api/patients'); },
+    addPatient(patient) { return this.fetch('/api/patients', { method: 'POST', body: JSON.stringify(patient) }); },
+    getPatientHistory(patientId) { return this.fetch(`/api/patients/${patientId}/history`); },
+    addPatientVisit(patientId, visit) { return this.fetch(`/api/patients/${patientId}/visits`, { method: 'POST', body: JSON.stringify(visit) }); }
 };
 
-// --- 2. GLOBAL STATE MANAGEMENT ---
+// --- 2. GLOBAL STATE ---
 const State = {
     activeTab: 'timeline',
-    activeUser: null, // Holds active complex profile
-    maps: {
-        mini: null,
-        big: null
-    },
+    activeUser: null, // Logged in medical entity
+    complexes: [],
+    posts: [],
+    requests: [],
+    patients: [],
+    maps: { mini: null, big: null },
     markers: [],
     selectedCoordinates: null,
-    viewingProfileId: null // ID of profile currently being viewed
+    viewingProfileId: null,
+    currentPatientId: null,
+    mapSelectionMode: false
 };
 
-// --- 3. APPLICATION RUN TIME START ---
-document.addEventListener('DOMContentLoaded', () => {
-    DB.init();
+// --- 3. APPLICATION INITIALIZATION ---
+document.addEventListener('DOMContentLoaded', async () => {
+    setupTheme();
+    setupNavigation();
+    
+    // Initial fetch from backend API
+    await refreshAllData();
+    
+    // Load active account details
     loadActiveUser();
     setupActiveUserSelector();
-    setupNavigation();
-    setupTheme();
-    
-    // Render Feed components
-    renderTimelineFeed();
-    renderUrgentRequestsWidget();
-    renderComplexesList();
-    renderPatientsTable();
-    renderRequestsPage();
-    
-    // Setup Interactive Maps
+
+    // Render maps
     initMiniMap();
     initBigMap();
-    
-    // Bind buttons/forms
+
+    // Bind event handlers
     setupEventListeners();
 });
 
-// --- 4. THEME & SWITCH MODE SYSTEM ---
+// Refresh Data from Backend API and re-render views
+async function refreshAllData() {
+    try {
+        State.complexes = await API.getComplexes();
+        State.posts = await API.getPosts();
+        State.requests = await API.getRequests();
+        State.patients = await API.getPatients();
+
+        // Render sections
+        renderTimelineFeed();
+        renderUrgentRequestsWidget();
+        renderComplexesList();
+        renderPatientsTable();
+        renderRequestsPage();
+        loadDashboardStats();
+    } catch (err) {
+        console.error('Failed to sync data on startup:', err);
+    }
+}
+
+// --- 4. THEME CONTROL ---
 function setupTheme() {
     const savedTheme = localStorage.getItem('cb_theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -198,46 +123,59 @@ function updateThemeToggleIcon(theme) {
     }
 }
 
-// --- 5. ACTIVE ACCOUNT / PROFILE SIMULATION ---
+// --- 5. ACTIVE ACCOUNT SIMULATION ---
 function loadActiveUser() {
-    const activeId = parseInt(localStorage.getItem('cb_active_user'));
-    const complexes = DB.get('complexes');
-    State.activeUser = complexes.find(c => c.id === activeId) || complexes[0];
+    // Get locally simulated active profile session ID
+    let activeId = parseInt(localStorage.getItem('cb_active_user') || '1');
+    State.activeUser = State.complexes.find(c => c.id === activeId);
     
-    // Update Sidebar details
+    // Fallback if user doesn't exist
+    if (!State.activeUser) {
+        State.activeUser = State.complexes[0] || { id: 1, name: 'طبيب معالج', type: 'clinic' };
+    }
+    
+    // Update sidebar
     document.getElementById('side-active-name').textContent = State.activeUser.name;
     document.getElementById('side-active-avatar').textContent = State.activeUser.name.charAt(0);
     document.getElementById('side-active-type').textContent = getTypeText(State.activeUser.type);
 
-    // Update Header active widget
+    // Update Header
     document.getElementById('header-active-name').textContent = State.activeUser.name;
     document.getElementById('header-active-avatar').textContent = State.activeUser.name.charAt(0);
 }
 
 function setupActiveUserSelector() {
-    const complexes = DB.get('complexes');
     const select = document.getElementById('switch-user-select');
     if (select) {
         select.innerHTML = '';
-        complexes.forEach(c => {
+        State.complexes.forEach(c => {
             const opt = document.createElement('option');
             opt.value = c.id;
             opt.textContent = `${c.name} (${getTypeText(c.type)})`;
-            if (c.id === State.activeUser.id) {
-                opt.selected = true;
-            }
+            if (c.id === State.activeUser.id) opt.selected = true;
             select.appendChild(opt);
         });
 
-        select.addEventListener('change', (e) => {
+        // Remove old event listener if exists, replacing it
+        const newSelect = select.cloneNode(true);
+        select.parentNode.replaceChild(newSelect, select);
+        
+        newSelect.addEventListener('change', (e) => {
             localStorage.setItem('cb_active_user', e.target.value);
             loadActiveUser();
             showToast(`تم تبديل الحساب النشط إلى: ${State.activeUser.name}`, 'success');
-            // Refresh relative contents
+            
+            // Re-render feed and maps to sync active session
             renderTimelineFeed();
             renderUrgentRequestsWidget();
             renderRequestsPage();
             renderPatientsTable();
+            
+            // Redraw active pin on mini-map
+            if (State.maps.mini) {
+                initMiniMap();
+            }
+
             closeModal('switch-user-modal');
         });
     }
@@ -247,6 +185,12 @@ function getTypeText(type) {
     if (type === 'clinic') return 'عيادة طبية خاصة';
     if (type === 'pharmacy') return 'صيدلية';
     return 'مجمع طبي متكامل';
+}
+
+function getTypeLabelArabic(type) {
+    if (type === 'clinic') return 'عيادة';
+    if (type === 'pharmacy') return 'صيدلية';
+    return 'مجمع طبي';
 }
 
 // --- 6. NAVIGATION ROUTING ---
@@ -264,7 +208,6 @@ function setupNavigation() {
 function switchTab(tabId) {
     State.activeTab = tabId;
 
-    // Toggle active class on links
     const links = document.querySelectorAll('.nav-link, .mobile-nav-item');
     links.forEach(l => {
         if (l.getAttribute('data-tab') === tabId) {
@@ -274,7 +217,6 @@ function switchTab(tabId) {
         }
     });
 
-    // Show/Hide section divs
     const sections = document.querySelectorAll('.view-section');
     sections.forEach(s => {
         if (s.id === `${tabId}-section`) {
@@ -284,7 +226,7 @@ function switchTab(tabId) {
         }
     });
 
-    // Invalidate maps to fix render issues when tab becomes visible
+    // Invalidate map dimensions for responsive sizing
     if (tabId === 'timeline' && State.maps.mini) {
         setTimeout(() => State.maps.mini.invalidateSize(), 150);
     }
@@ -293,9 +235,8 @@ function switchTab(tabId) {
     }
 }
 
-// --- 7. SOCIAL TIMELINE & POSTS MODULE ---
+// --- 7. SOCIAL TIMELINE & POSTS ---
 let activePostTypeFilter = 'general';
-
 function setPostTypeFilter(type) {
     activePostTypeFilter = type;
     const btns = document.querySelectorAll('.post-type-btn');
@@ -307,10 +248,9 @@ function setPostTypeFilter(type) {
         }
     });
 }
-
 window.setPostTypeFilter = setPostTypeFilter;
 
-function submitNewPost() {
+async function submitNewPost() {
     const textEl = document.getElementById('post-textarea');
     const content = textEl.value.trim();
     if (!content) {
@@ -318,39 +258,40 @@ function submitNewPost() {
         return;
     }
 
-    const newPost = {
+    const postObj = {
         userId: State.activeUser.id,
         userName: State.activeUser.name,
         userType: State.activeUser.type,
         content: content,
-        date: 'الآن',
-        type: activePostTypeFilter,
-        likes: [],
-        comments: []
+        type: activePostTypeFilter
     };
 
-    DB.add('posts', newPost);
-    textEl.value = '';
-    showToast('تم النشر على التايملاين الطبي العام بنجاح!', 'success');
-    renderTimelineFeed();
+    try {
+        await API.createPost(postObj);
+        textEl.value = '';
+        showToast('تم نشر منشورك الطبي بنجاح على التايملاين العام!', 'success');
+        
+        // Refresh feed from server
+        State.posts = await API.getPosts();
+        renderTimelineFeed();
+    } catch (err) {
+        showToast('فشل نشر المنشور، يرجى المحاولة لاحقاً', 'danger');
+    }
 }
-
 window.submitNewPost = submitNewPost;
 
 function renderTimelineFeed() {
-    const posts = DB.get('posts');
     const container = document.getElementById('timeline-posts-container');
     if (!container) return;
 
     container.innerHTML = '';
 
-    if (posts.length === 0) {
+    if (State.posts.length === 0) {
         container.innerHTML = '<div style="color: var(--text-light); text-align: center; padding: 48px; background: var(--bg-card); border-radius: var(--radius-md); border:1px solid var(--border)">لا توجد منشورات طبية حالياً. ابدأ بنشر منشورك الأول!</div>';
         return;
     }
 
-    // Sort to show newest first
-    [...posts].reverse().forEach(post => {
+    [...State.posts].reverse().forEach(post => {
         const postCard = document.createElement('div');
         postCard.className = 'post-card';
         
@@ -367,7 +308,6 @@ function renderTimelineFeed() {
         const isLiked = post.likes.includes(State.activeUser.id);
         const likeBtnClass = isLiked ? 'post-action-btn liked' : 'post-action-btn';
         
-        // Render comments
         let commentsHtml = '';
         post.comments.forEach(c => {
             const initial = c.userName ? c.userName.charAt(0) : 'م';
@@ -385,10 +325,10 @@ function renderTimelineFeed() {
 
         postCard.innerHTML = `
             <div class="post-header">
-                <div class="post-author" onclick="viewMedicalProfile(${post.userId})">
-                    <div class="post-author-avatar">${post.userName.charAt(0)}</div>
+                <div class="post-author" onclick="viewMedicalProfile(${post.user_id})">
+                    <div class="post-author-avatar">${post.user_name.charAt(0)}</div>
                     <div class="post-meta">
-                        <span class="post-author-name">${post.userName}</span>
+                        <span class="post-author-name">${post.user_name}</span>
                         <span class="post-time">${post.date}</span>
                     </div>
                 </div>
@@ -434,26 +374,22 @@ function renderTimelineFeed() {
     lucide.createIcons();
 }
 
-function likePost(postId) {
-    const posts = DB.get('posts');
-    const postIndex = posts.findIndex(p => p.id === postId);
-    if (postIndex === -1) return;
+async function likePost(postId) {
+    try {
+        const response = await API.likePost(postId, State.activeUser.id);
+        
+        // Find local post and update likes count
+        const post = State.posts.find(p => p.id === postId);
+        if (post) {
+            post.likes = response.likes;
+        }
 
-    const likes = posts[postIndex].likes;
-    const userIndex = likes.indexOf(State.activeUser.id);
-
-    if (userIndex === -1) {
-        likes.push(State.activeUser.id);
-    } else {
-        likes.splice(userIndex, 1);
-    }
-
-    DB.save('posts', posts);
-    renderTimelineFeed();
-    
-    // If viewing a profile, render it too to update counts
-    if (State.activeTab === 'profile-view') {
-        renderMedicalProfile(State.viewingProfileId);
+        renderTimelineFeed();
+        if (State.activeTab === 'profile-view') {
+            renderMedicalProfile(State.viewingProfileId);
+        }
+    } catch (err) {
+        console.error(err);
     }
 }
 
@@ -462,30 +398,33 @@ function focusCommentInput(postId) {
     if (input) input.focus();
 }
 
-function submitComment(postId) {
+async function submitComment(postId) {
     const input = document.getElementById(`comment-input-${postId}`);
     const text = input.value.trim();
     if (!text) return;
 
-    const posts = DB.get('posts');
-    const postIndex = posts.findIndex(p => p.id === postId);
-    if (postIndex === -1) return;
-
-    const comment = {
-        id: Date.now(),
+    const commentObj = {
         userName: State.activeUser.name,
         userType: State.activeUser.type,
-        content: text,
-        date: 'الآن'
+        content: text
     };
 
-    posts[postIndex].comments.push(comment);
-    DB.save('posts', posts);
-    input.value = '';
-    
-    renderTimelineFeed();
-    if (State.activeTab === 'profile-view') {
-        renderMedicalProfile(State.viewingProfileId);
+    try {
+        const addedComment = await API.addComment(postId, commentObj);
+        
+        const post = State.posts.find(p => p.id === postId);
+        if (post) {
+            post.comments.push(addedComment);
+        }
+
+        input.value = '';
+        renderTimelineFeed();
+        
+        if (State.activeTab === 'profile-view') {
+            renderMedicalProfile(State.viewingProfileId);
+        }
+    } catch (err) {
+        console.error(err);
     }
 }
 
@@ -493,20 +432,13 @@ window.likePost = likePost;
 window.focusCommentInput = focusCommentInput;
 window.submitComment = submitComment;
 
-function getTypeLabelArabic(type) {
-    if (type === 'clinic') return 'عيادة';
-    if (type === 'pharmacy') return 'صيدلية';
-    return 'مجمع طبي';
-}
-
-// --- 8. PATIENT REQUEST TIMELINE WIDGET ---
+// --- 8. PATIENT URGENT REQUEST WIDGET ---
 function renderUrgentRequestsWidget() {
-    const requests = DB.get('requests');
     const container = document.getElementById('urgent-requests-container');
     if (!container) return;
 
     container.innerHTML = '';
-    const pending = requests.filter(r => r.status === 'pending').slice(-4).reverse();
+    const pending = State.requests.filter(r => r.status === 'pending').slice(-4).reverse();
 
     if (pending.length === 0) {
         container.innerHTML = '<div style="color: var(--text-light); font-size:12px; text-align:center; padding:12px;">لا توجد طلبات أدوية معلقة حالياً</div>';
@@ -520,7 +452,7 @@ function renderUrgentRequestsWidget() {
             <div class="urgent-request-title">${req.title}</div>
             <div class="urgent-request-desc">${req.desc}</div>
             <div style="font-size: 10px; color: var(--text-light); margin-top: 6px; display:flex; justify-content:space-between;">
-                <span>المريض: ${req.patientName}</span>
+                <span>المريض: ${req.patient_name}</span>
                 <span style="color: var(--primary); font-weight:700;" onclick="viewRequestDetailsFromWidget(${req.id})">تلبية أو رد ←</span>
             </div>
         `;
@@ -541,27 +473,24 @@ function viewRequestDetailsFromWidget(requestId) {
         }
     }, 200);
 }
-
 window.viewRequestDetailsFromWidget = viewRequestDetailsFromWidget;
 
-// --- 9. PUBLIC REQUESTS FEED & RESPONSES PAGE ---
+// --- 9. REQUEST BOARD (FEED & FULLFILLMENT) ---
 function renderRequestsPage() {
-    const requests = DB.get('requests');
     const container = document.getElementById('requests-cards-feed');
     if (!container) return;
 
     container.innerHTML = '';
 
-    if (requests.length === 0) {
+    if (State.requests.length === 0) {
         container.innerHTML = '<div style="color: var(--text-light); text-align: center; padding: 48px;">لا توجد طلبات مسجلة حالياً</div>';
         return;
     }
 
-    [...requests].reverse().forEach(req => {
+    [...State.requests].reverse().forEach(req => {
         const badgeClass = req.status === 'pending' ? 'badge-pending' : 'badge-fulfilled';
         const badgeText = req.status === 'pending' ? 'بانتظار التلبية' : 'تمت التلبية';
 
-        // Render replies
         let repliesHtml = '';
         if (req.replies && req.replies.length > 0) {
             req.replies.forEach(rep => {
@@ -574,7 +503,6 @@ function renderRequestsPage() {
             });
         }
 
-        // Quick fulfill action
         let actionBtn = '';
         if (req.status === 'pending') {
             actionBtn = `
@@ -587,7 +515,7 @@ function renderRequestsPage() {
         } else {
             actionBtn = `
                 <div style="background-color: var(--success-light); color: var(--success); font-size: 12px; font-weight:700; text-align:center; padding: 8px; border-radius:4px; margin-top:8px;">
-                     تم توفيره بواسطة: ${req.fulfilledBy || 'أحد المجمعات'}
+                     تم توفيره بواسطة: ${req.fulfilled_by || 'أحد المجمعات'}
                 </div>
             `;
         }
@@ -604,7 +532,7 @@ function renderRequestsPage() {
             <div style="font-size:13px; color: var(--text-muted); line-height:1.6; margin: 8px 0;">${req.desc}</div>
             
             <div style="font-size: 12px; color: var(--text-light); background: var(--bg-input); padding: 8px; border-radius:4px;">
-                <strong>المريض المستفيد:</strong> ${req.patientName} | <strong>للاتصال:</strong> ${req.patientPhone}
+                <strong>المريض المستفيد:</strong> ${req.patient_name} | <strong>للاتصال:</strong> ${req.patient_phone}
             </div>
 
             <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:10px;">
@@ -629,61 +557,59 @@ function renderRequestsPage() {
     lucide.createIcons();
 }
 
-function submitRequestReply(requestId) {
+async function submitRequestReply(requestId) {
     const input = document.getElementById(`request-reply-input-${requestId}`);
     const text = input.value.trim();
     if (!text) return;
 
-    const requests = DB.get('requests');
-    const reqIndex = requests.findIndex(r => r.id === requestId);
-    if (reqIndex === -1) return;
+    const replyObj = {
+        userName: State.activeUser.name,
+        userType: State.activeUser.type,
+        content: text
+    };
 
-    if (!requests[reqIndex].replies) {
-        requests[reqIndex].replies = [];
+    try {
+        const addedReply = await API.addReply(requestId, replyObj);
+        const req = State.requests.find(r => r.id === requestId);
+        if (req) {
+            req.replies.push(addedReply);
+        }
+
+        input.value = '';
+        showToast('تم إضافة ردك على الطلب بنجاح!', 'success');
+        renderRequestsPage();
+        renderUrgentRequestsWidget();
+    } catch (err) {
+        console.error(err);
     }
-
-    requests[reqIndex].replies.push({
-        id: Date.now(),
-        userName: State.activeUser.name,
-        userType: State.activeUser.type,
-        content: text,
-        date: 'الآن'
-    });
-
-    DB.save('requests', requests);
-    input.value = '';
-    showToast('تمت إضافة ردك وعرضك بنجاح!', 'success');
-    renderRequestsPage();
-    renderUrgentRequestsWidget();
 }
 
-function fulfillPatientRequest(requestId) {
-    const requests = DB.get('requests');
-    const reqIndex = requests.findIndex(r => r.id === requestId);
-    if (reqIndex === -1) return;
-
-    requests[reqIndex].status = 'fulfilled';
-    requests[reqIndex].fulfilledBy = State.activeUser.name;
-    
-    // Add default reply
-    if (!requests[reqIndex].replies) requests[reqIndex].replies = [];
-    requests[reqIndex].replies.push({
-        id: Date.now(),
+async function fulfillPatientRequest(requestId) {
+    const details = {
+        fulfilledBy: State.activeUser.name,
         userName: State.activeUser.name,
-        userType: State.activeUser.type,
-        content: 'لقد قمنا بتلبية هذا الطلب وتوفير الدواء/الحجز للمريض بالكامل. يرجى التواصل معنا للتسليم.',
-        date: 'الآن'
-    });
+        userType: State.activeUser.type
+    };
 
-    DB.save('requests', requests);
-    showToast('تم تلبية الطلب بنجاح، شكراً لمساهمتكم الطبية!', 'success');
-    
-    renderRequestsPage();
-    renderUrgentRequestsWidget();
-    loadDashboardStats();
+    try {
+        const response = await API.fulfillRequest(requestId, details);
+        const req = State.requests.find(r => r.id === requestId);
+        if (req) {
+            req.status = 'fulfilled';
+            req.fulfilled_by = response.fulfilled_by;
+            req.replies = response.replies;
+        }
+
+        showToast('تم تلبية طلب المريض، شكراً لمساعيكم الطبية!', 'success');
+        renderRequestsPage();
+        renderUrgentRequestsWidget();
+        loadDashboardStats();
+    } catch (err) {
+        console.error(err);
+    }
 }
 
-function submitNewPatientRequest(e) {
+async function submitNewPatientRequest(e) {
     e.preventDefault();
     const title = document.getElementById('new-req-title').value.trim();
     const desc = document.getElementById('new-req-desc').value.trim();
@@ -695,31 +621,39 @@ function submitNewPatientRequest(e) {
         return;
     }
 
-    const newReq = {
+    const requestObj = {
         title,
         desc,
         patientName: patName,
-        patientPhone: patPhone,
-        date: new Date().toISOString().split('T')[0],
-        status: 'pending',
-        replies: []
+        patientPhone: patPhone
     };
 
-    DB.add('requests', newReq);
-    showToast('تم تعميم ونشر طلبك بنجاح على التايملاين الطبي!', 'success');
-    document.getElementById('new-request-form').reset();
-    closeModal('new-request-modal');
-    
-    renderRequestsPage();
-    renderUrgentRequestsWidget();
-    loadDashboardStats();
+    try {
+        const newReq = await API.createRequest(requestObj);
+        State.requests.push(newReq);
+
+        showToast('تم نشر وتعميم طلبك الطبي الجديد على كافة المجمعات!', 'success');
+        document.getElementById('new-request-form').reset();
+        closeModal('new-request-modal');
+        
+        renderRequestsPage();
+        renderUrgentRequestsWidget();
+        loadDashboardStats();
+    } catch (err) {
+        console.error(err);
+    }
 }
 
 window.submitRequestReply = submitRequestReply;
 window.fulfillPatientRequest = fulfillPatientRequest;
 
-// --- 10. MAPS & LOCATION DIRECTORY SYSTEM ---
+// --- 10. MAPS & LOCATION SEARCH ---
 function initMiniMap() {
+    if (State.maps.mini) {
+        State.maps.mini.remove();
+        State.maps.mini = null;
+    }
+
     const centerLat = 33.3128;
     const centerLng = 44.3615;
 
@@ -732,7 +666,6 @@ function initMiniMap() {
         maxZoom: 18
     }).addTo(State.maps.mini);
 
-    // Render simple circular marker for active user location
     if (State.activeUser.lat) {
         L.circleMarker([State.activeUser.lat, State.activeUser.lng], {
             radius: 8,
@@ -755,18 +688,17 @@ function initBigMap() {
     }).setView([centerLat, centerLng], 13);
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
+        attribution: '&copy; OpenStreetMap contributors'
     }).addTo(State.maps.big);
 
     L.control.zoom({ position: 'topright' }).addTo(State.maps.big);
 
-    // Map Click for Registration Selection
     State.maps.big.on('click', (e) => {
         if (State.activeTab === 'map-search' || State.mapSelectionMode) {
             State.selectedCoordinates = e.latlng;
             document.getElementById('reg-lat').value = e.latlng.lat.toFixed(6);
             document.getElementById('reg-lng').value = e.latlng.lng.toFixed(6);
-            showToast('تم التقاط الإحداثيات الجغرافية بنجاح!', 'success');
+            showToast('تم التقاط الإحداثيات الجغرافية للخريطة!', 'success');
 
             if (State.tempRegMarker) {
                 State.maps.big.removeLayer(State.tempRegMarker);
@@ -781,6 +713,13 @@ function initBigMap() {
                 })
             }).addTo(State.maps.big);
             lucide.createIcons();
+
+            if (State.mapSelectionMode) {
+                State.mapSelectionMode = false;
+                setTimeout(() => {
+                    switchTab('register');
+                }, 1000);
+            }
         }
     });
 
@@ -789,13 +728,11 @@ function initBigMap() {
 
 function loadBigMapMarkers() {
     if (!State.maps.big) return;
-    
-    // Clear existing markers
+
     State.markers.forEach(m => State.maps.big.removeLayer(m));
     State.markers = [];
 
-    const complexes = DB.get('complexes');
-    complexes.forEach(c => {
+    State.complexes.forEach(c => {
         let markerColor = 'var(--primary)';
         let markerIcon = 'lucide-stethoscope';
 
@@ -844,12 +781,11 @@ function loadBigMapMarkers() {
 }
 
 function renderComplexesList(filterType = 'all', query = '') {
-    const complexes = DB.get('complexes');
     const container = document.getElementById('search-complex-list');
     if (!container) return;
 
     container.innerHTML = '';
-    const filtered = complexes.filter(c => {
+    const filtered = State.complexes.filter(c => {
         const matchesType = filterType === 'all' || c.type === filterType;
         const matchesSearch = c.name.toLowerCase().includes(query.toLowerCase()) || c.phone.includes(query);
         return matchesType && matchesSearch;
@@ -863,7 +799,7 @@ function renderComplexesList(filterType = 'all', query = '') {
     filtered.forEach(c => {
         const stars = '★'.repeat(Math.round(c.rating)) + '☆'.repeat(5 - Math.round(c.rating));
         const badgeColor = c.type === 'clinic' ? 'badge-clinic' : c.type === 'pharmacy' ? 'badge-pharmacy' : 'badge-complex';
-        
+
         const item = document.createElement('div');
         item.style.padding = '12px';
         item.style.border = '1px solid var(--border)';
@@ -893,20 +829,23 @@ function renderComplexesList(filterType = 'all', query = '') {
 }
 
 function focusMarkerOnMap(lat, lng, complexId, event) {
-    if (event) event.stopPropagation(); // Prevent trigger card profile click
+    if (event) event.stopPropagation();
     if (State.maps.big) {
         State.maps.big.setView([lat, lng], 15);
         const marker = State.markers.find(m => m.complexId === complexId);
         if (marker) {
             marker.openPopup();
         }
+        
+        if (window.innerWidth <= 768) {
+            document.getElementById('big-map').scrollIntoView({ behavior: 'smooth' });
+        }
     }
 }
-
 window.focusMarkerOnMap = focusMarkerOnMap;
 
-// --- 11. REGISTRATION SYSTEM ---
-function submitRegistrationForm(e) {
+// --- 11. REGISTRATION ---
+async function submitRegistrationForm(e) {
     e.preventDefault();
     const name = document.getElementById('reg-name').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
@@ -919,75 +858,51 @@ function submitRegistrationForm(e) {
         return;
     }
 
-    const complexes = DB.get('complexes');
-    const newId = complexes.length + 1;
-    const newComplex = {
-        id: newId,
-        name,
-        phone,
-        type,
-        lat,
-        lng,
-        rating: 5.0,
-        reviewsCount: 1
-    };
+    const newComplex = { name, type, phone, lat, lng };
 
-    // Add to Database
-    complexes.push(newComplex);
-    DB.save('complexes', complexes);
+    try {
+        const addedComplex = await API.addComplex(newComplex);
+        
+        // Local state updates
+        State.complexes.push(addedComplex);
+        localStorage.setItem('cb_active_user', addedComplex.id.toString());
+        
+        // Re-sync all data (to load the auto welcome post)
+        await refreshAllData();
+        loadActiveUser();
+        setupActiveUserSelector();
 
-    // Create a welcome post for the new profile
-    const posts = DB.get('posts');
-    posts.push({
-        id: Date.now(),
-        userId: newId,
-        userName: name,
-        userType: type,
-        content: `أهلاً ومرحباً بكم! يسرنا أن نعلن عن انضمامنا وتدشين ملفنا الطبي الرسمي على شبكة التواصل الطبي CliniBook Hub. نسعد بتلقي استفساراتكم الطبية والتعاون مع كافة الزملاء والمرضى.`,
-        date: 'الآن',
-        type: 'general',
-        likes: [],
-        comments: []
-    });
-    DB.save('posts', posts);
+        showToast('تم تسجيل حسابك الجديد وتفعيله كالحساب النشط حالياً!', 'success');
+        document.getElementById('registration-form').reset();
+        
+        if (State.tempRegMarker) {
+            State.maps.big.removeLayer(State.tempRegMarker);
+            State.tempRegMarker = null;
+        }
 
-    // Set as active user
-    localStorage.setItem('cb_active_user', newId.toString());
-    loadActiveUser();
-    setupActiveUserSelector();
+        // Draw new pins
+        loadBigMapMarkers();
+        renderComplexesList();
+        initMiniMap();
 
-    showToast('تم إنشاء ملفك الطبي بنجاح والانضمام للشبكة كحساب نشط!', 'success');
-    document.getElementById('registration-form').reset();
-    if (State.tempRegMarker) {
-        State.maps.big.removeLayer(State.tempRegMarker);
-        State.tempRegMarker = null;
+        switchTab('timeline');
+    } catch (err) {
+        showToast('فشل التسجيل، يرجى المحاولة مجدداً', 'danger');
     }
-
-    // Refresh layout views
-    loadBigMapMarkers();
-    renderComplexesList();
-    renderTimelineFeed();
-    loadDashboardStats();
-
-    // Switch tab to Timeline to see the welcome post
-    switchTab('timeline');
 }
 
-// --- 12. MEDICAL PROFILE DETAILS VIEW MODULE ---
+// --- 12. DETAILED PROFILE VIEW ---
 function viewMedicalProfile(profileId) {
     State.viewingProfileId = profileId;
     switchTab('profile-view');
     renderMedicalProfile(profileId);
 }
-
 window.viewMedicalProfile = viewMedicalProfile;
 
 function renderMedicalProfile(profileId) {
-    const complexes = DB.get('complexes');
-    const profile = complexes.find(c => c.id === profileId);
+    const profile = State.complexes.find(c => c.id === profileId);
     if (!profile) return;
 
-    // Header values
     document.getElementById('prof-large-avatar').textContent = profile.name.charAt(0);
     document.getElementById('prof-title-name').textContent = profile.name;
     document.getElementById('prof-type-label').textContent = getTypeText(profile.type);
@@ -996,11 +911,10 @@ function renderMedicalProfile(profileId) {
     const stars = '★'.repeat(Math.round(profile.rating)) + '☆'.repeat(5 - Math.round(profile.rating));
     document.getElementById('prof-stars').textContent = `${stars} (${profile.rating})`;
 
-    // Render posts history of THIS profile
-    const posts = DB.get('posts');
-    const profilePosts = posts.filter(p => p.userId === profileId);
     const timelineContainer = document.getElementById('profile-posts-timeline');
     timelineContainer.innerHTML = '';
+
+    const profilePosts = State.posts.filter(p => p.user_id === profileId);
 
     if (profilePosts.length === 0) {
         timelineContainer.innerHTML = '<div style="color:var(--text-light); text-align:center; padding: 24px; background:var(--bg-card); border: 1px solid var(--border); border-radius:var(--radius-sm)">لا توجد منشورات لهذا العيادة/المجمع بعد</div>';
@@ -1017,7 +931,6 @@ function renderMedicalProfile(profileId) {
             const isLiked = post.likes.includes(State.activeUser.id);
             const likeBtnClass = isLiked ? 'post-action-btn liked' : 'post-action-btn';
 
-            // Comments
             let commentsHtml = '';
             post.comments.forEach(c => {
                 commentsHtml += `
@@ -1035,9 +948,9 @@ function renderMedicalProfile(profileId) {
             card.innerHTML = `
                 <div class="post-header">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <div class="post-author-avatar">${post.userName.charAt(0)}</div>
+                        <div class="post-author-avatar">${post.user_name.charAt(0)}</div>
                         <div style="display:flex; flex-direction:column;">
-                            <strong style="font-size:13px;">${post.userName}</strong>
+                            <strong style="font-size:13px;">${post.user_name}</strong>
                             <span style="font-size:10px; color:var(--text-light);">${post.date}</span>
                         </div>
                     </div>
@@ -1071,26 +984,25 @@ function renderMedicalProfile(profileId) {
     lucide.createIcons();
 }
 
-// --- 13. PRIVATE CLINICAL RECORDS (PATIENT FOLDER) ---
+// --- 13. PRIVATE CLINICAL RECORDS (PATIENTS & PRESCRIPTIONS) ---
 function renderPatientsTable() {
-    const patients = DB.get('patients');
     const tbody = document.querySelector('#patients-table tbody');
     if (!tbody) return;
 
     tbody.innerHTML = '';
-    if (patients.length === 0) {
+    if (State.patients.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 24px; color:var(--text-light);">لا يوجد مرضى مسجلين</td></tr>';
         return;
     }
 
-    patients.forEach(pat => {
+    State.patients.forEach(pat => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><strong>${pat.name}</strong></td>
             <td>${pat.phone}</td>
             <td>${pat.age}</td>
             <td>${pat.gender}</td>
-            <td><span style="color:var(--danger); font-weight:700;">${pat.bloodType}</span></td>
+            <td><span style="color:var(--danger); font-weight:700;">${pat.blood_type}</span></td>
             <td style="display:flex; gap:8px;">
                 <button class="btn btn-outline-primary btn-sm" onclick="openPatientHistoryFolder(${pat.id})">
                     <i class="lucide-folder-open" style="font-size:12px;"></i> الملف الطبي
@@ -1106,7 +1018,7 @@ function renderPatientsTable() {
     lucide.createIcons();
 }
 
-function handleAddNewPatient(e) {
+async function handleAddNewPatient(e) {
     e.preventDefault();
     const name = document.getElementById('pat-name').value.trim();
     const phone = document.getElementById('pat-phone').value.trim();
@@ -1119,26 +1031,25 @@ function handleAddNewPatient(e) {
         return;
     }
 
-    const newPat = {
-        name,
-        phone,
-        age,
-        gender,
-        bloodType,
-        medicalHistory: []
-    };
+    const patientObj = { name, phone, age, gender, bloodType };
 
-    DB.add('patients', newPat);
-    showToast('تم تسجيل المريض في قاعدة السجلات الطبية للعيادة!', 'success');
-    document.getElementById('new-patient-form').reset();
-    closeModal('new-patient-modal');
-    renderPatientsTable();
-    loadDashboardStats();
+    try {
+        const addedPatient = await API.addPatient(patientObj);
+        State.patients.push(addedPatient);
+
+        showToast('تم تسجيل المريض في خادم السجلات الطبية بنجاح!', 'success');
+        document.getElementById('new-patient-form').reset();
+        closeModal('new-patient-modal');
+        
+        renderPatientsTable();
+        loadDashboardStats();
+    } catch (err) {
+        console.error(err);
+    }
 }
 
-function openPatientHistoryFolder(patientId) {
-    const patients = DB.get('patients');
-    const pat = patients.find(p => p.id === patientId);
+async function openPatientHistoryFolder(patientId) {
+    const pat = State.patients.find(p => p.id === patientId);
     if (!pat) return;
 
     State.currentPatientId = patientId;
@@ -1148,34 +1059,41 @@ function openPatientHistoryFolder(patientId) {
     document.getElementById('pat-card-phone').textContent = pat.phone;
     document.getElementById('pat-card-age').textContent = pat.age;
     document.getElementById('pat-card-gender').textContent = pat.gender;
-    document.getElementById('pat-card-blood').textContent = pat.bloodType;
+    document.getElementById('pat-card-blood').textContent = pat.blood_type;
 
     const timeline = document.getElementById('patient-medical-timeline');
-    timeline.innerHTML = '';
+    timeline.innerHTML = '<div style="text-align:center; padding:16px;">جاري تحميل الملف الطبي...</div>';
 
-    if (!pat.medicalHistory || pat.medicalHistory.length === 0) {
-        timeline.innerHTML = '<div style="color:var(--text-light); text-align:center; padding:16px;">سجل الزيارات والوصفات فارغ لهذا المريض</div>';
-    } else {
-        [...pat.medicalHistory].reverse().forEach(visit => {
-            const item = document.createElement('div');
-            item.className = 'timeline-item';
-            item.innerHTML = `
-                <div class="timeline-content">
-                    <div class="timeline-date">${visit.date} - الطبيب: ${visit.doctorName}</div>
-                    <div class="timeline-title">${visit.diagnosis}</div>
-                    <div class="timeline-desc">
-                        <strong>الأدوية الموصوفة (صرف الدواء):</strong><br>
-                        <span style="font-family:'Outfit'; color:var(--primary); font-weight:700; white-space: pre-line;">${visit.prescription}</span>
-                        <div style="margin-top:10px;">
-                            <button class="btn btn-secondary btn-sm" onclick="printPrescriptionOfficial('${pat.name}', '${visit.date}', '${visit.doctorName}', '${visit.diagnosis}', '${visit.prescription}')">
-                                <i class="lucide-printer" style="font-size:12px;"></i> طباعة الروشتة
-                            </button>
+    try {
+        const history = await API.getPatientHistory(patientId);
+        timeline.innerHTML = '';
+
+        if (history.length === 0) {
+            timeline.innerHTML = '<div style="color:var(--text-light); text-align:center; padding:16px;">سجل الزيارات والوصفات فارغ لهذا المريض</div>';
+        } else {
+            [...history].reverse().forEach(visit => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `
+                    <div class="timeline-content">
+                        <div class="timeline-date">${visit.date} - الطبيب: ${visit.doctor_name}</div>
+                        <div class="timeline-title">${visit.diagnosis}</div>
+                        <div class="timeline-desc">
+                            <strong>الأدوية الموصوفة (صرف الدواء):</strong><br>
+                            <span style="font-family:'Outfit'; color:var(--primary); font-weight:700; white-space: pre-line;">${visit.prescription}</span>
+                            <div style="margin-top:10px;">
+                                <button class="btn btn-secondary btn-sm" onclick="printPrescriptionOfficial('${pat.name}', '${visit.date}', '${visit.doctor_name}', '${visit.diagnosis}', '${visit.prescription}')">
+                                    <i class="lucide-printer" style="font-size:12px;"></i> طباعة الروشتة
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `;
-            timeline.appendChild(item);
-        });
+                `;
+                timeline.appendChild(item);
+            });
+        }
+    } catch (err) {
+        timeline.innerHTML = '<div style="color:var(--danger); text-align:center; padding:16px;">فشل تحميل السجل الطبي</div>';
     }
 
     document.getElementById('patients-list-wrapper').style.display = 'none';
@@ -1198,10 +1116,9 @@ function openWritePrescriptionModal(patientId, patientName) {
     document.getElementById('presc-doctor-name').value = State.activeUser.name;
     openModal('prescription-modal');
 }
-
 window.openWritePrescriptionModal = openWritePrescriptionModal;
 
-function submitPrescriptionForm(e) {
+async function submitPrescriptionForm(e) {
     e.preventDefault();
     const docName = document.getElementById('presc-doctor-name').value.trim();
     const diagnosis = document.getElementById('presc-diagnosis').value.trim();
@@ -1212,34 +1129,30 @@ function submitPrescriptionForm(e) {
         return;
     }
 
-    const patients = DB.get('patients');
-    const patIndex = patients.findIndex(p => p.id === activePrescPatientId);
-    
-    if (patIndex !== -1) {
-        const newVisit = {
-            id: Date.now(),
-            date: new Date().toISOString().split('T')[0],
-            diagnosis,
-            prescription: meds,
-            doctorName: docName
-        };
+    const visitObj = {
+        diagnosis,
+        prescription: meds,
+        doctorName: docName
+    };
 
-        if (!patients[patIndex].medicalHistory) patients[patIndex].medicalHistory = [];
-        patients[patIndex].medicalHistory.push(newVisit);
-        DB.save('patients', patients);
-
-        showToast('تم صرف الدواء وحفظ السجل الطبي للمريض!', 'success');
+    try {
+        const response = await API.addPatientVisit(activePrescPatientId, visitObj);
+        showToast('تم صرف الدواء وحفظ السجل الطبي للمريض في الخادم!', 'success');
+        
         closeModal('prescription-modal');
         document.getElementById('prescription-form').reset();
 
-        // Refresh views
+        // Refresh folders
         if (State.currentPatientId === activePrescPatientId) {
             openPatientHistoryFolder(activePrescPatientId);
         }
         renderPatientsTable();
 
-        // Launch Print Preview
-        printPrescriptionOfficial(patients[patIndex].name, newVisit.date, docName, diagnosis, meds);
+        // Print preview
+        const patient = State.patients.find(p => p.id === activePrescPatientId);
+        printPrescriptionOfficial(patient.name, response.date, docName, diagnosis, meds);
+    } catch (err) {
+        console.error(err);
     }
 }
 
@@ -1285,12 +1198,10 @@ function printPrescriptionOfficial(patName, date, docName, diagnosis, prescripti
 
     window.print();
 }
-
 window.printPrescriptionOfficial = printPrescriptionOfficial;
 
-// --- 14. EVENT LISTENERS AND HELPERS ---
+// --- 14. FRONTEND EVENT LISTENERS ---
 function setupEventListeners() {
-    // Post creator type actions
     const creatorText = document.getElementById('post-textarea');
     if (creatorText) {
         creatorText.addEventListener('keydown', (e) => {
@@ -1300,7 +1211,6 @@ function setupEventListeners() {
         });
     }
 
-    // Big search input in directory
     const bigSearch = document.getElementById('big-search-input');
     if (bigSearch) {
         bigSearch.addEventListener('input', (e) => {
@@ -1308,19 +1218,16 @@ function setupEventListeners() {
         });
     }
 
-    // Forms
     document.getElementById('registration-form').addEventListener('submit', submitRegistrationForm);
     document.getElementById('new-request-form').addEventListener('submit', submitNewPatientRequest);
     document.getElementById('new-patient-form').addEventListener('submit', handleAddNewPatient);
     document.getElementById('prescription-form').addEventListener('submit', submitPrescriptionForm);
 
-    // Patient list search
     const patientSearch = document.getElementById('pat-search-input');
     if (patientSearch) {
         patientSearch.addEventListener('input', (e) => {
             const query = e.target.value.toLowerCase();
-            const patients = DB.get('patients');
-            const filtered = patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query));
+            const filtered = State.patients.filter(p => p.name.toLowerCase().includes(query) || p.phone.includes(query));
             
             const tbody = document.querySelector('#patients-table tbody');
             tbody.innerHTML = '';
@@ -1335,7 +1242,7 @@ function setupEventListeners() {
                     <td>${pat.phone}</td>
                     <td>${pat.age}</td>
                     <td>${pat.gender}</td>
-                    <td><span style="color:var(--danger); font-weight:700;">${pat.bloodType}</span></td>
+                    <td><span style="color:var(--danger); font-weight:700;">${pat.blood_type}</span></td>
                     <td style="display:flex; gap:8px;">
                         <button class="btn btn-outline-primary btn-sm" onclick="openPatientHistoryFolder(${pat.id})">
                             <i class="lucide-folder-open" style="font-size:12px;"></i> الملف الطبي
@@ -1351,7 +1258,6 @@ function setupEventListeners() {
         });
     }
 
-    // Modal click closes
     const overlays = document.querySelectorAll('.modal-overlay');
     overlays.forEach(o => {
         o.addEventListener('click', (e) => {
@@ -1361,25 +1267,20 @@ function setupEventListeners() {
 }
 
 function loadDashboardStats() {
-    const complexes = DB.get('complexes');
-    const patients = DB.get('patients');
-    const requests = DB.get('requests');
-
-    // These elements might not be on every view, so we check if they exist
     const cCount = document.getElementById('stat-clinics-count');
-    if (cCount) cCount.textContent = complexes.filter(c => c.type === 'clinic').length;
+    if (cCount) cCount.textContent = State.complexes.filter(c => c.type === 'clinic').length;
     
     const pCount = document.getElementById('stat-pharmacies-count');
-    if (pCount) pCount.textContent = complexes.filter(c => c.type === 'pharmacy').length;
+    if (pCount) pCount.textContent = State.complexes.filter(c => c.type === 'pharmacy').length;
 
     const patCount = document.getElementById('stat-patients-count');
-    if (patCount) patCount.textContent = patients.length;
+    if (patCount) patCount.textContent = State.patients.length;
 
     const rCount = document.getElementById('stat-requests-count');
-    if (rCount) rCount.textContent = requests.filter(r => r.status === 'pending').length;
+    if (rCount) rCount.textContent = State.requests.filter(r => r.status === 'pending').length;
 }
 
-// --- 15. UI GENERAL UTILITIES ---
+// --- 15. MODALS & TOASTS ---
 function openModal(id) {
     const modal = document.getElementById(id);
     if (modal) {
