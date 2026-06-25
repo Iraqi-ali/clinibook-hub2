@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CliniCare Hub - نظام إدارة العيادات والمجمعات الطبية</title>
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- Custom CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <i data-lucide="activity"></i>
+                </div>
+                <div class="logo-text">CliniCare Hub</div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li>
+                    <a href="#" class="nav-item active" data-tab="dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>لوحة التحكم</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-tab="patients">
+                        <i data-lucide="users"></i>
+                        <span>الملفات الطبية للمرضى</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-tab="requests">
+                        <i data-lucide="clipboard-list"></i>
+                        <span>قائمة الطلبات العامة</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-tab="map-search">
+                        <i data-lucide="map"></i>
+                        <span>خريطة المجمعات</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-tab="register">
+                        <i data-lucide="plus-circle"></i>
+                        <span>تسجيل مجمع جديد</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div style="font-size: 11px; color: var(--text-light);">النظام متصل محلياً (Active)</div>
+                <div style="width: 8px; height: 8px; background-color: var(--success); border-radius: 50%;"></div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <h1 class="page-title" id="header-title">لوحة التحكم العامة</h1>
+                
+                <div class="header-actions">
+                    <button class="theme-toggle" id="theme-toggle-btn" title="تغيير المظهر">
+                        <i data-lucide="moon"></i>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">ط</div>
+                        <div class="user-name">د. علي العراقي</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area Frame -->
+            <div class="content-frame">
+                
+                <!-- 1. DASHBOARD SECTION -->
+                <section id="dashboard-section" class="view-section active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card blue">
+                            <div class="stat-details">
+                                <h3>العيادات المسجلة</h3>
+                                <div class="stat-number" id="stat-clinics-count">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i data-lucide="stethoscope"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-details">
+                                <h3>الصيدليات المتصلة</h3>
+                                <div class="stat-number" id="stat-pharmacies-count">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i data-lucide="pill"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-details">
+                                <h3>المرضى في النظام</h3>
+                                <div class="stat-number" id="stat-patients-count">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i data-lucide="users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card yellow">
+                            <div class="stat-details">
+                                <h3>طلبات أدوية معلقة</h3>
+                                <div class="stat-number" id="stat-requests-count">0</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i data-lucide="alert-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Workspace Grid -->
+                    <div class="dashboard-grid">
+                        <!-- Left Block: Welcome & Features -->
+                        <div>
+                            <div class="card" style="background: linear-gradient(135deg, var(--primary-light), var(--bg-card)); border-right: 4px solid var(--primary);">
+                                <div class="card-body">
+                                    <h2 style="font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 10px;">أهلاً بك في منصة CliniCare Hub لإدارة الرعاية الطبية</h2>
+                                    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
+                                        نظام متكامل يربط بين العيادات الطبية، الصيدليات، والمجمعات الطبية في منصة موحدة. يمكنك إدارة ملفات المرضى وتاريخهم الطبي بالكامل، صرف الوصفات الطبية، واستقبال طلبات الأدوية العاجلة وتلبيتها فوراُ.
+                                    </p>
+                                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                        <button class="btn btn-primary" onclick="switchTab('patients')">
+                                            <i data-lucide="users"></i> إدارة المرضى والسجلات
+                                        </button>
+                                        <button class="btn btn-secondary" onclick="switchTab('map-search')">
+                                            <i data-lucide="map-pin"></i> استكشاف الخريطة
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <i data-lucide="info" style="color: var(--primary);"></i>
+                                        <span>إجراءات التشغيل السريع للمنظومة</span>
+                                    </div>
+                                </div>
+                                <div class="card-body" style="font-size: 13px; color: var(--text-muted);">
+                                    <ul style="padding-right: 20px; display: flex; flex-direction: column; gap: 10px;">
+                                        <li><strong>الملف الطبي للمريض:</strong> ابحث عن اسم المريض أو قم بتسجيله أولاً، ثم استعرض ملفه الطبي واكتب التشخيص واصرف الدواء واطبع الروشتة مباشرة.</li>
+                                        <li><strong>تسجيل المجمعات:</strong> للتسجيل المجاني، انتقل لصفحة التسجيل، اكتب الاسم والهاتف، وحدد موقعك بدقة على الخريطة بضغطة زر ليظهر مكانك فوراً للجميع.</li>
+                                        <li><strong>طلبات الأدوية:</strong> إذا كان لديك مريض يبحث عن دواء نادر أو حجز، أضف طلباً في قائمة الطلبات وسيقوم أي مجمع طبي أو صيدلية قريبة بتلبيته.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Block: Recent Notifications / Requests -->
+                        <div>
+                            <div class="card">
+                                <div class="card-header">
+                                    <div class="card-title">
+                                        <i data-lucide="bell" style="color: var(--warning);"></i>
+                                        <span>أحدث الطلبات المعلقة</span>
+                                    </div>
+                                </div>
+                                <div class="card-body" id="recent-requests-list" style="padding: 0;">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                                <div style="padding: 16px; border-top: 1px solid var(--border); text-align: center;">
+                                    <a href="#" style="color: var(--primary); font-weight: 700; font-size:12px; text-decoration: none;" onclick="switchTab('requests')">مشاهدة جميع الطلبات ←</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PATIENTS SECTION -->
+                <section id="patients-section" class="view-section">
+                    <!-- List View -->
+                    <div id="patients-list-view">
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div class="card-body" style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                                <div class="search-box" style="flex-grow: 1; margin-bottom: 0;">
+                                    <i data-lucide="search"></i>
+                                    <input type="text" class="form-control" id="patient-search-input" placeholder="البحث عن مريض بالاسم أو رقم الهاتف...">
+                                </div>
+                                <button class="btn btn-primary" onclick="openModal('new-patient-modal')">
+                                    <i data-lucide="user-plus"></i> إضافة مريض جديد
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body" style="padding: 0;">
+                                <div class="table-responsive">
+                                    <table class="custom-table" id="patients-table">
+                                        <thead>
+                                            <tr>
+                                                <th>اسم المريض</th>
+                                                <th>رقم الهاتف</th>
+                                                <th>العمر</th>
+                                                <th>الجنس</th>
+                                                <th>فصيلة الدم</th>
+                                                <th>الإجراءات</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail View (Patient Profile & Medical History Timeline) -->
+                    <div id="patients-detail-view" class="patient-detail-view" style="display: none;">
+                        <div class="patient-info-sidebar">
+                            <div class="patient-avatar-large" id="pat-hist-avatar-initial">م</div>
+                            <h2 style="font-size: 18px; font-weight: 800; margin-top: 8px;" id="pat-hist-name">محمد علي حسين</h2>
+                            
+                            <div class="patient-meta-list">
+                                <div class="patient-meta-item">
+                                    <span class="patient-meta-label">رقم الهاتف</span>
+                                    <span class="patient-meta-val" id="pat-hist-phone">07712345678</span>
+                                </div>
+                                <div class="patient-meta-item">
+                                    <span class="patient-meta-label">العمر</span>
+                                    <span class="patient-meta-val" id="pat-hist-age">34</span>
+                                </div>
+                                <div class="patient-meta-item">
+                                    <span class="patient-meta-label">الجنس</span>
+                                    <span class="patient-meta-val" id="pat-hist-gender">ذكر</span>
+                                </div>
+                                <div class="patient-meta-item">
+                                    <span class="patient-meta-label">فصيلة الدم</span>
+                                    <span class="patient-meta-val" style="color:var(--danger);" id="pat-hist-blood">O+</span>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-secondary btn-full" onclick="closePatientDetailView()">
+                                <i data-lucide="arrow-right"></i> عودة لقائمة المرضى
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">
+                                    <i data-lucide="history" style="color: var(--primary);"></i>
+                                    <span>الملف الطبي والزيارات السابقة</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="timeline" id="medical-timeline">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. REQUESTS SECTION -->
+                <section id="requests-section" class="view-section">
+                    <div class="board-container">
+                        <div class="board-header-actions">
+                            <div style="font-size: 14px; color: var(--text-muted);">
+                                لوحة إعلانات عامة لطلب الأدوية والحجوزات العاجلة متصلة بكافة الصيدليات والمجمعات المسجلة.
+                            </div>
+                            <button class="btn btn-primary" onclick="openModal('new-request-modal')">
+                                <i data-lucide="plus"></i> نشر طلب جديد للمجمعات
+                            </button>
+                        </div>
+
+                        <div class="request-cards" id="request-cards-container">
+                            <!-- Rendered dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. MAP SEARCH SECTION -->
+                <section id="map-search-section" class="view-section">
+                    <div class="map-view-container">
+                        <!-- Sidebar list of clinics -->
+                        <div class="map-sidebar">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="form-control" id="map-search-input" placeholder="ابحث باسم المجمع أو الهاتف...">
+                            </div>
+
+                            <div class="filter-pills">
+                                <div class="filter-pill active" data-type="all">الكل</div>
+                                <div class="filter-pill" data-type="clinic">عيادات</div>
+                                <div class="filter-pill" data-type="pharmacy">صيدليات</div>
+                                <div class="filter-pill" data-type="complex">مجمعات طبية</div>
+                            </div>
+
+                            <div class="complex-list" id="map-complex-list">
+                                <!-- Rendered dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Leaflet map viewport -->
+                        <div class="map-container-wrapper">
+                            <div id="map"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. REGISTER SECTION -->
+                <section id="register-section" class="view-section">
+                    <div class="card" style="max-width: 700px; margin: 0 auto;">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <i data-lucide="plus-circle" style="color:var(--primary)"></i>
+                                <span>تسجيل حساب مجاني جديد للمجمع أو الصيدلية</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form id="registration-form">
+                                <div class="form-group">
+                                    <label class="form-label" for="reg-name">اسم العيادة / الصيدلية / المجمع الطبي *</label>
+                                    <input type="text" class="form-control" id="reg-name" required placeholder="مثال: مجمع بابل الطبي التخصصي">
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="reg-phone">رقم هاتف التواصل *</label>
+                                        <input type="tel" class="form-control" id="reg-phone" required placeholder="مثال: 077xxxxxxxx">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="reg-type">نوع النشاط الطبي *</label>
+                                        <select class="form-control" id="reg-type" required>
+                                            <option value="clinic">عيادة طبية خاصة</option>
+                                            <option value="pharmacy">صيدلية</option>
+                                            <option value="complex">مجمع طبي متكامل</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="background-color: var(--primary-light); padding: 16px; border-radius: var(--radius-sm); margin-bottom: 20px; border: 1px solid var(--border)">
+                                    <h4 style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">تحديد الموقع الجغرافي على الخريطة:</h4>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+                                        لتسهيل عثور المرضى عليك، يمكنك النقر على الزر أدناه ثم اختيار مكانك مباشرة على الخريطة، أو إدخال إحداثياتك الجغرافية يدوياً.
+                                    </p>
+                                    <button type="button" class="btn btn-outline-primary btn-sm" id="select-coords-btn" onclick="startMapCoordinatesSelection()">
+                                        <i data-lucide="map-pin"></i> حدد الموقع من الخريطة الآن
+                                    </button>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="reg-lat">خط العرض (Latitude) *</label>
+                                        <input type="text" class="form-control" id="reg-lat" required readonly placeholder="انقر على الخريطة لتعبئتها تلقائياً">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label" for="reg-lng">خط الطول (Longitude) *</label>
+                                        <input type="text" class="form-control" id="reg-lng" required readonly placeholder="انقر على الخريطة لتعبئتها تلقائياً">
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+                                    <button type="submit" class="btn btn-primary">إتمام التسجيل المجاني</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Bottom Navigation Bar (Mobile Viewport Only) -->
+        <nav class="mobile-nav">
+            <a href="#" class="mobile-nav-item active" data-tab="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-tab="patients">
+                <i data-lucide="users"></i>
+                <span>المرضى</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-tab="requests">
+                <i data-lucide="clipboard-list"></i>
+                <span>الطلبات</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-tab="map-search">
+                <i data-lucide="map"></i>
+                <span>الخريطة</span>
+            </a>
+            <a href="#" class="mobile-nav-item" data-tab="register">
+                <i data-lucide="plus-circle"></i>
+                <span>تسجيل</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- === MODALS SYSTEM === -->
+
+    <!-- Modal 1: New Patient Registration -->
+    <div class="modal-overlay" id="new-patient-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 style="font-weight: 700; font-size:16px;">تسجيل ملف مريض جديد</h3>
+                <button class="modal-close" onclick="closeModal('new-patient-modal')">&times;</button>
+            </div>
+            <form id="new-patient-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="pat-name">الاسم الكامل للمريض *</label>
+                        <input type="text" class="form-control" id="pat-name" required placeholder="مثال: علي محمد جعفر">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pat-phone">رقم هاتف المريض *</label>
+                        <input type="tel" class="form-control" id="pat-phone" required placeholder="مثال: 077xxxxxxxx">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="pat-age">العمر *</label>
+                            <input type="number" class="form-control" id="pat-age" required min="1" max="120" placeholder="العمر بالسنين">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pat-gender">الجنس *</label>
+                            <select class="form-control" id="pat-gender" required>
+                                <option value="ذكر">ذكر</option>
+                                <option value="أنثى">أنثى</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pat-blood">فصيلة الدم</label>
+                        <select class="form-control" id="pat-blood">
+                            <option value="غير معروف">غير معروف</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('new-patient-modal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ وتسجيل المريض</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Prescription / Diagnosis Submission -->
+    <div class="modal-overlay" id="prescription-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 style="font-weight: 700; font-size:16px;">كتابة روشتة وصرف دواء للمريض</h3>
+                <button class="modal-close" onclick="closeModal('prescription-modal')">&times;</button>
+            </div>
+            <form id="prescription-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">اسم المريض</label>
+                        <input type="text" class="form-control" id="presc-patient-name" readonly style="background-color: var(--bg-app); font-weight:700;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="presc-doctor">اسم الطبيب المعالج *</label>
+                        <input type="text" class="form-control" id="presc-doctor" required value="د. علي العراقي" placeholder="اسم الطبيب الموجه للروشتة">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="presc-diagnosis">التشخيص الطبي للحالة *</label>
+                        <input type="text" class="form-control" id="presc-diagnosis" required placeholder="مثال: التهاب اللوزتين الحاد، نوبة ربو">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="presc-meds">الأدوية الموصوفة والجرعات (صرف الدواء) *</label>
+                        <textarea class="form-control" id="presc-meds" rows="5" required style="font-family: 'Outfit';" placeholder="مثال:
+1. Augmentin 1g - 1 tab every 12h for 7 days
+2. Panadol 500mg - 1 tab as needed for pain"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('prescription-modal')">إلغاء</button>
+                    <button type="submit" class="btn btn-success">
+                        <i data-lucide="printer"></i> حفظ وطباعة الروشتة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Add New Medicine Request -->
+    <div class="modal-overlay" id="new-request-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 style="font-weight: 700; font-size:16px;">نشر طلب دواء أو حجز طبي عاجل</h3>
+                <button class="modal-close" onclick="closeModal('new-request-modal')">&times;</button>
+            </div>
+            <form id="new-request-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="req-title">عنوان الطلب الرئيسي *</label>
+                        <input type="text" class="form-control" id="req-title" required placeholder="مثال: مطلوب حقن Clexane 4000، حجز دكتور باطنية">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="req-desc">تفاصيل الطلب والاحتياج *</label>
+                        <textarea class="form-control" id="req-desc" rows="4" required placeholder="يرجى كتابة التفاصيل هنا (اسم الدواء البديل، الجرعة، أو موعد الحجز المفضل)"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="req-patient-name">اسم صاحب الطلب / المريض *</label>
+                            <input type="text" class="form-control" id="req-patient-name" required placeholder="الاسم الكامل">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="req-patient-phone">رقم هاتف للتواصل والتنسيق *</label>
+                            <input type="tel" class="form-control" id="req-patient-phone" required placeholder="رقم الموبايل">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('new-request-modal')">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">تعميم الطلب للجميع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Fulfill Request -->
+    <div class="modal-overlay" id="fulfill-request-modal">
+        <div class="modal-container" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 style="font-weight: 700; font-size:16px;">تلبية وتوفير طلب المريض</h3>
+                <button class="modal-close" onclick="closeModal('fulfill-request-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="fulfill-complex-select">اختر الصيدلية أو المجمع الذي يلبي الطلب:</label>
+                    <select class="form-control" id="fulfill-complex-select">
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+                <p style="font-size: 11px; color: var(--text-light); text-align: center; margin-top: 10px;">
+                    بتلبية الطلب سيتم إشعار المريض والجهات المعنية بتوفره لديكم للتواصل.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('fulfill-request-modal')">إلغاء</button>
+                <button type="button" class="btn btn-success" onclick="submitFulfillRequest()">تسجيل التلبية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS Map Script -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Lucide Icons Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // Init Lucide Icons globally
+        lucide.createIcons();
+    </script>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+    <script>
+        // Helper link function for coords selection flow
+        function startMapCoordinatesSelection() {
+            State.mapSelectionMode = true;
+            switchTab('map-search');
+            showToast('الرجاء النقر على الخريطة لتحديد موقع المجمع الخاص بك!', 'warning');
+        }
+    </script>
+</body>
+</html>
